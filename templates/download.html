@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Hero Banner: Always-Working Offline App -->
+<section class="hero-banner mb-4">
+  <div class="row align-items-center g-4">
+    <div class="col-lg-8">
+      <div class="d-flex align-items-center gap-3 mb-2">
+        <img src="{{ url_for('static', filename='images/icon-192.png') }}" alt="Smart Helmet App Icon"
+             width="68" height="68" style="border-radius:16px; box-shadow: 0 8px 24px rgba(56,189,248,0.35);" />
+        <div>
+          <span class="status-badge is-on py-1 px-2 mb-1" style="font-size:0.68rem;">
+            <i class="bi bi-wifi-off"></i> Works Offline &bull; Anytime &bull; Phone &amp; Laptop
+          </span>
+          <h2 class="h3 fw-bold text-white mb-0">Download &amp; Install Smart Helmet App</h2>
+        </div>
+      </div>
+      <p class="text-secondary-soft mt-2 mb-0">
+        Download the <strong class="text-success">single-file Offline App</strong> that works <strong class="text-white">forever with NO server, NO Python, and NO internet</strong> —
+        just open it on your Phone or Laptop! Or install the <strong class="text-info">PWA App</strong> onto your Home Screen / Start Menu.
+      </p>
+    </div>
+    <div class="col-lg-4 d-flex flex-column gap-2 align-items-lg-end">
+      <a href="{{ url_for('api_download_offline_app') }}" class="btn-auto btn-start-engine w-100">
+        <i class="bi bi-download fs-5"></i>
+        Download Offline App
+      </a>
+      <button type="button" class="btn-auto btn-auto-green w-100" data-action="install-pwa">
+        <i class="bi bi-app-indicator"></i>
+        <span data-bind="pwa-install-label">Install App (PWA)</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- Download Cards Grid -->
+<section class="row g-4 mb-4">
+  <!-- Option 1: Single-File Always-Working Offline App -->
+  <div class="col-md-6 col-xl-4">
+    <div class="auto-card h-100 d-flex flex-column justify-content-between state-granted">
+      <div>
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <div class="kpi-icon green"><i class="bi bi-phone-fill"></i></div>
+          <span class="status-badge is-on py-1 px-2" style="font-size:0.68rem;">Works Always</span>
+        </div>
+        <h3 class="h5 fw-bold text-white mb-2">1. Offline Standalone App (.HTML)</h3>
+        <p class="small text-secondary-soft mb-3">
+          ONE single file containing Helmet ON/OFF, IR Auto-Start, Bike Start/Stop, Speedometer (0–120),
+          Custom Speed Limit, History &amp; CSV Export!
+        </p>
+        <ul class="small text-secondary-soft ps-3 mb-3">
+          <li class="mb-1"><strong class="text-white">No Python / No Laptop Server needed</strong></li>
+          <li class="mb-1">Works on <strong class="text-white">Android, iPhone &amp; Windows</strong> offline</li>
+          <li>Saves history locally on your device</li>
+        </ul>
+      </div>
+      <div class="d-grid gap-2">
+        <a href="{{ url_for('api_download_offline_app') }}" class="btn-auto btn-auto-green w-100">
+          <i class="bi bi-download"></i> Download Offline App
+        </a>
+        <a href="{{ url_for('offline_app_page') }}" class="btn-auto btn-auto-outline w-100 py-2 small">
+          <i class="bi bi-eye"></i> Preview Offline App
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Option 2: Download Full App ZIP -->
+  <div class="col-md-6 col-xl-4">
+    <div class="auto-card h-100 d-flex flex-column justify-content-between">
+      <div>
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <div class="kpi-icon blue"><i class="bi bi-file-earmark-zip-fill"></i></div>
+          <span class="status-badge is-info py-1 px-2" style="font-size:0.68rem;">Full Project</span>
+        </div>
+        <h3 class="h5 fw-bold text-white mb-2">2. Download Full App (.ZIP)</h3>
+        <p class="small text-secondary-soft mb-3">
+          Complete Python Flask + SQLite source code, ESP32 Toy DC Motor sketch, Tamil hardware guide,
+          icons, docs &amp; one-click Windows launchers.
+        </p>
+        <ul class="small text-secondary-soft ps-3 mb-3">
+          <li class="mb-1">Includes <code class="text-info">run_windows.bat</code> launcher</li>
+          <li class="mb-1">Includes <code class="text-info">render.yaml</code> for free cloud hosting</li>
+          <li>Includes <code class="text-info">hardware_demo/</code> ESP32 code</li>
+        </ul>
+      </div>
+      <a href="{{ url_for('api_download_project_zip') }}" class="btn-auto btn-auto-blue w-100">
+        <i class="bi bi-download"></i> Download SmartHelmet-App.zip
+      </a>
+    </div>
+  </div>
+
+  <!-- Option 3: Windows Desktop Launcher & EXE Builder -->
+  <div class="col-md-6 col-xl-4">
+    <div class="auto-card h-100 d-flex flex-column justify-content-between">
+      <div>
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <div class="kpi-icon cyan"><i class="bi bi-windows"></i></div>
+          <span class="status-badge is-info py-1 px-2" style="font-size:0.68rem;">Windows App</span>
+        </div>
+        <h3 class="h5 fw-bold text-white mb-2">3. Desktop Launcher &amp; .EXE Builder</h3>
+        <p class="small text-secondary-soft mb-3">
+          Launch Smart Helmet in a clean borderless desktop window (<code class="text-info">--app=</code> mode),
+          or compile a standalone <code class="text-info">SmartHelmetApp.exe</code>.
+        </p>
+        <ul class="small text-secondary-soft ps-3 mb-3">
+          <li class="mb-1">No browser tabs or address bar</li>
+          <li class="mb-1">Auto-creates <code class="text-info">.venv</code> if missing</li>
+          <li>One-click PyInstaller <code class="text-info">build_exe.bat</code></li>
+        </ul>
+      </div>
+      <div class="d-grid gap-2">
+        <a href="{{ url_for('api_download_launcher') }}" class="btn-auto btn-auto-outline w-100 py-2 small">
+          <i class="bi bi-terminal-fill"></i> Download Launcher (.bat)
+        </a>
+        <a href="{{ url_for('api_download_exe_builder') }}" class="btn-auto btn-auto-outline w-100 py-2 small">
+          <i class="bi bi-file-earmark-code-fill"></i> Download build_exe.bat
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 24/7 Phone App Install Guide (Render.com HTTPS + Offline Fallback) -->
+<section class="row g-4">
+  <div class="col-lg-6">
+    <div class="auto-card h-100">
+      <div class="section-heading">
+        <i class="bi bi-cloud-arrow-up-fill text-info"></i> 24/7 Phone App Install (Free HTTPS via Render.com)
+      </div>
+      <p class="small text-secondary-soft">
+        To install this as a <strong class="text-white">real Home-Screen App with zero address bar</strong> on any Android or iPhone
+        (and work 24/7 even when your laptop is OFF!), cloud config files (<code class="text-info">Procfile</code>,
+        <code class="text-info">render.yaml</code>, <code class="text-info">requirements-cloud.txt</code>) are already included!
+      </p>
+      <ol class="small text-secondary-soft ps-3 mb-0">
+        <li class="mb-2">Upload the <code class="text-info">smart-helmet-system</code> folder to a free <strong class="text-white">GitHub</strong> repository.</li>
+        <li class="mb-2">Sign in to <strong class="text-white">render.com</strong> &rarr; click <strong class="text-white">New &rarr; Blueprint / Web Service</strong> &rarr; select your repo.</li>
+        <li class="mb-2">Render auto-reads <code class="text-info">render.yaml</code> and gives you a live <strong class="text-success">https://smart-helmet-app.onrender.com</strong> link!</li>
+        <li>Open that link in <strong class="text-white">Phone Chrome / Safari</strong> &rarr; tap <strong class="text-white">Install App Now</strong>! *(Even offline, the Service Worker automatically loads the working Offline App!)*</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="auto-card h-100">
+      <div class="section-heading">
+        <i class="bi bi-phone-fill text-success"></i> Manual Phone &amp; Desktop Install Steps
+      </div>
+      <div class="d-grid gap-2 small text-secondary-soft">
+        <div class="telemetry-box">
+          <div class="fw-bold text-white mb-1"><i class="bi bi-android2 text-success me-1"></i> Android Phone (Chrome)</div>
+          Open the <strong class="text-white">https://</strong> link &rarr; Menu <strong class="text-white">(&#8942;) &rarr; Install app / Add to Home screen</strong>.
+          For offline single-file use: send <code class="text-info">SmartHelmet-Offline-App.html</code> to your phone &rarr; open in Chrome!
+        </div>
+        <div class="telemetry-box">
+          <div class="fw-bold text-white mb-1"><i class="bi bi-apple text-white me-1"></i> iPhone (Safari)</div>
+          Open in Safari &rarr; tap <strong class="text-white">Share (&uarr;) &rarr; Add to Home Screen &rarr; Add</strong>.
+        </div>
+        <div class="telemetry-box">
+          <div class="fw-bold text-white mb-1"><i class="bi bi-laptop text-info me-1"></i> Windows Laptop (Chrome / Edge)</div>
+          Click the <strong class="text-white">Install Smart Helmet</strong> icon on the right side of the address bar, or open menu &rarr; <strong class="text-white">Install page as app</strong>.
+        </div>
+      </div>
+      <div id="pwaStatusNote" class="small text-info mt-3">
+        <i class="bi bi-check-circle me-1"></i>Offline fallback (<code>sw.js v5</code>) keeps the app working even when the server stops!
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

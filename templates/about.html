@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Header Card -->
+<section class="hero-banner mb-4">
+  <div class="d-flex flex-column flex-md-row align-items-md-center gap-3">
+    <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="Smart Helmet Logo" width="68" height="68" />
+    <div>
+      <span class="status-badge is-info py-1 px-2 mb-2" style="font-size:0.7rem;">
+        <i class="bi bi-mortarboard-fill"></i> Final Year Engineering / CS Project
+      </span>
+      <h2 class="h3 fw-bold text-white mb-1">SMART HELMET – HELMET DETECTION SYSTEM</h2>
+      <p class="text-secondary-soft mb-0">
+        A laptop-based, interactive automotive safety simulation built with Python Flask, SQLite, Bootstrap 5,
+        and modern JavaScript to demonstrate helmet-based bike ignition interlock, stop, and speed checking.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- Objective & Safety Notice -->
+<section class="row g-4 mb-4">
+  <div class="col-lg-7">
+    <div class="auto-card h-100">
+      <div class="section-heading">
+        <i class="bi bi-bullseye"></i> Project Objective &amp; Problem Statement
+      </div>
+      <p class="text-secondary-soft">
+        Two-wheeler road fatalities are significantly higher when riders do not wear a helmet.
+        This project demonstrates a <strong class="text-white">smart helmet safety interlock</strong> with virtual
+        bike start, stop, and speed check controls on a laptop dashboard.
+      </p>
+      <p class="text-secondary-soft">
+        Virtual bike start permission is granted <strong class="text-success">ONLY</strong> when:
+      </p>
+      <ul class="text-secondary-soft mb-0">
+        <li class="mb-1"><strong class="text-white">Condition:</strong> Helmet is detected (<span class="text-success font-mono-tech">ON / DETECTED</span>).</li>
+        <li>If the helmet is removed (<span class="text-danger font-mono-tech">OFF / NOT DETECTED</span>), the bike stops automatically at <strong>0 km/h</strong>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="auto-card h-100" style="border-color: rgba(245, 158, 11, 0.4);">
+      <div class="section-heading">
+        <i class="bi bi-exclamation-triangle-fill text-warning"></i> Important Safety Disclaimer
+      </div>
+      <p class="text-secondary-soft">
+        This project is <strong class="text-warning">strictly a software simulation</strong> designed for college
+        demonstrations, learning, and academic evaluation.
+      </p>
+      <ul class="text-secondary-soft small mb-0">
+        <li class="mb-2">Does <strong class="text-white">NOT</strong> connect to any real motorcycle wiring or ignition coil.</li>
+        <li class="mb-2">Does <strong class="text-white">NOT</strong> transmit RF/Bluetooth signals to a starter relay.</li>
+        <li>All tachometer readings, battery voltage, and fuel indicators are simulated inside the browser.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- System Architecture Flow -->
+<section class="auto-card mb-4">
+  <div class="section-heading">
+    <i class="bi bi-diagram-2-fill"></i> System Architecture Workflow
+  </div>
+  <div class="row g-3 align-items-stretch">
+    <div class="col-md-3">
+      <div class="arch-node">
+        <i class="bi bi-sliders"></i>
+        <div class="fw-bold text-white mb-1">1. Helmet Sensor</div>
+        <div class="small text-secondary-soft">Helmet ON/OFF buttons simulate an IR proximity &amp; pressure sensor.</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="arch-node">
+        <i class="bi bi-server"></i>
+        <div class="fw-bold text-white mb-1">2. Flask REST API</div>
+        <div class="small text-secondary-soft">JavaScript sends JSON updates to Python endpoints (`/api/helmet`, `/api/start-request`, `/api/speed`).</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="arch-node">
+        <i class="bi bi-cpu-fill"></i>
+        <div class="fw-bold text-white mb-1">3. Safety Logic</div>
+        <div class="small text-secondary-soft">`simulation_logic.py` validates helmet permission, gear, RPM &amp; overspeed alerts.</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="arch-node">
+        <i class="bi bi-database-fill-check"></i>
+        <div class="fw-bold text-white mb-1">4. SQLite &amp; Cluster UI</div>
+        <div class="small text-secondary-soft">Logs date/time &amp; outcome in SQLite and animates the virtual bike dashboard.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Complete Truth Table & Tech Stack -->
+<section class="row g-4">
+  <div class="col-lg-7">
+    <div class="auto-card h-100">
+      <div class="section-heading">
+        <i class="bi bi-table"></i> Complete Permission Logic Truth Table
+      </div>
+      <div class="table-responsive">
+        <table class="table-auto">
+          <thead>
+            <tr>
+              <th>Helmet Input</th>
+              <th>Expected Output</th>
+              <th>Behavior</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in truth_table %}
+            <tr data-truth-row data-helmet="{{ 'true' if row.helmet_detected else 'false' }}">
+              <td class="font-mono-tech">{{ row.helmet_label }} ({{ row.helmet_status }})</td>
+              <td>
+                <span class="status-badge {% if row.permission_granted %}is-granted{% else %}is-denied{% endif %} py-1 px-2" style="font-size:0.7rem;">
+                  {{ row.permission_status }}
+                </span>
+              </td>
+              <td class="small text-secondary-soft">
+                {% if row.permission_granted %}Bike Start, Stop &amp; Speed controls unlocked{% else %}Safety interlock blocks start &amp; resets speed{% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="auto-card h-100">
+      <div class="section-heading">
+        <i class="bi bi-layers-fill"></i> Technology Stack
+      </div>
+      <div class="d-grid gap-2">
+        <div class="tech-chip">
+          <i class="bi bi-filetype-py fs-4 text-info"></i>
+          <div>
+            <div class="fw-bold text-white small">Python 3 &amp; Flask</div>
+            <div class="text-muted-soft" style="font-size:0.76rem;">Backend routing, REST API, safety logic &amp; error handling</div>
+          </div>
+        </div>
+        <div class="tech-chip">
+          <i class="bi bi-database fs-4 text-success"></i>
+          <div>
+            <div class="fw-bold text-white small">SQLite 3</div>
+            <div class="text-muted-soft" style="font-size:0.76rem;">Zero-setup persistent database for live state &amp; history logs</div>
+          </div>
+        </div>
+        <div class="tech-chip">
+          <i class="bi bi-bootstrap-fill fs-4 text-primary"></i>
+          <div>
+            <div class="fw-bold text-white small">HTML5, CSS3 &amp; Bootstrap 5</div>
+            <div class="text-muted-soft" style="font-size:0.76rem;">Responsive dark automotive UI, modals &amp; SVG instrument cluster</div>
+          </div>
+        </div>
+        <div class="tech-chip">
+          <i class="bi bi-filetype-js fs-4 text-warning"></i>
+          <div>
+            <div class="fw-bold text-white small">JavaScript (Fetch API + Web Audio)</div>
+            <div class="text-muted-soft" style="font-size:0.76rem;">Instant state sync, filters, animations &amp; optional audio alerts</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
