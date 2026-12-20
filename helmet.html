@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row g-4 align-items-stretch">
+  <!-- Interactive Visual Helmet Sensor Stage -->
+  <div class="col-lg-6">
+    <div class="auto-card h-100">
+      <div class="section-heading">
+        <i class="bi bi-radar"></i> Virtual Helmet Proximity Sensor
+      </div>
+
+      <div class="sensor-stage {% if app_state.helmet_detected %}active-green{% else %}active-red{% endif %}"
+           data-bind="helmet-stage">
+        <div class="sensor-ring"></div>
+
+        <!-- Custom Animated Motorcycle Helmet SVG -->
+        <svg viewBox="0 0 240 200" width="240" height="200" role="img" aria-label="Helmet Sensor Illustration" style="position:relative; z-index:2;">
+          <!-- Sensor signal waves -->
+          <path data-bind="helmet-svg-wave" d="M40 76a78 78 0 0 1 20-34" fill="none"
+                stroke="{% if app_state.helmet_detected %}#4ade80{% else %}#64748b{% endif %}"
+                stroke-width="4" stroke-linecap="round"
+                opacity="{% if app_state.helmet_detected %}0.95{% else %}0.25{% endif %}"/>
+          <path data-bind="helmet-svg-wave" d="M24 72a94 94 0 0 1 24-41" fill="none"
+                stroke="{% if app_state.helmet_detected %}#4ade80{% else %}#64748b{% endif %}"
+                stroke-width="3" stroke-linecap="round"
+                opacity="{% if app_state.helmet_detected %}0.75{% else %}0.18{% endif %}"/>
+          <path data-bind="helmet-svg-wave" d="M200 76a78 78 0 0 0-20-34" fill="none"
+                stroke="{% if app_state.helmet_detected %}#4ade80{% else %}#64748b{% endif %}"
+                stroke-width="4" stroke-linecap="round"
+                opacity="{% if app_state.helmet_detected %}0.95{% else %}0.25{% endif %}"/>
+
+          <!-- Shell -->
+          <path d="M52 118c0-42 28-72 70-72 34 0 58 24 58 56 0 10-3 19-7 25l-8 14c-3 5-8 8-14 8H74c-12 0-22-10-22-22v-9z"
+                fill="#111f38" stroke="#60a5fa" stroke-width="4" stroke-linejoin="round"/>
+          <!-- Visor (color reflects live sensor state) -->
+          <path data-bind="helmet-svg-visor"
+                d="M108 78c24-1 51 3 69 15 3 2 5 6 4 10l-2 10c-1 4-5 7-10 7h-55c-8 0-14-7-13-15l2-20c0-4 2-7 5-7z"
+                fill="{% if app_state.helmet_detected %}#22c55e{% else %}#ef4444{% endif %}"
+                opacity="{% if app_state.helmet_detected %}0.88{% else %}0.42{% endif %}"/>
+          <!-- Visor sheen -->
+          <path d="M118 89l46 5" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.5"/>
+          <!-- Chin vent -->
+          <rect x="136" y="131" width="22" height="7" rx="3" fill="#0b1528" stroke="#38bdf8" stroke-width="1.5"/>
+          <!-- IR sensor node dot -->
+          <circle cx="88" cy="116" r="7" fill="#38bdf8"/>
+          <circle cx="88" cy="116" r="13" fill="none" stroke="#38bdf8" stroke-width="2" opacity="0.55"/>
+        </svg>
+
+        <div class="mt-3 text-center" style="position:relative; z-index:2;">
+          <div class="small text-uppercase text-muted-soft fw-bold" style="letter-spacing:0.12em;">Current Status</div>
+          <div class="status-readout {% if app_state.helmet_detected %}is-on{% else %}is-off{% endif %}"
+               data-bind="helmet-status">{{ app_state.helmet_status }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Controls & Simulated Diagnostics -->
+  <div class="col-lg-6">
+    <div class="auto-card h-100 d-flex flex-column justify-content-between">
+      <div>
+        <div class="section-heading">
+          <i class="bi bi-sliders"></i> Helmet Sensor Control Panel
+        </div>
+        <p class="text-secondary-soft">
+          Simulate putting the helmet on or taking it off. In a real prototype, an IR proximity sensor and
+          pressure pad inside the crown detect the rider's head. This simulation updates the Python backend
+          instantly and directly controls bike start/stop permission.
+        </p>
+
+        <!-- Primary Action Buttons -->
+        <div class="row g-3 my-3">
+          <div class="col-6">
+            <button type="button" class="btn-auto btn-auto-green w-100 py-3 fs-6" data-action="helmet-on">
+              <i class="bi bi-check-circle-fill fs-5"></i>
+              Helmet ON
+            </button>
+          </div>
+          <div class="col-6">
+            <button type="button" class="btn-auto btn-auto-red w-100 py-3 fs-6" data-action="helmet-off">
+              <i class="bi bi-x-circle-fill fs-5"></i>
+              Helmet OFF
+            </button>
+          </div>
+        </div>
+
+        <!-- Simulated Sensor Telemetry -->
+        <div class="row g-3 mt-1">
+          <div class="col-sm-6">
+            <div class="telemetry-box">
+              <div class="telemetry-label">Digital Logic Signal</div>
+              <div class="telemetry-val font-mono-tech text-info" data-bind="helmet-signal">
+                {% if app_state.helmet_detected %}HIGH (1) • IR LOCKED{% else %}LOW (0) • NO TARGET{% endif %}
+              </div>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="telemetry-box">
+              <div class="telemetry-label">Simulated Crown Pressure</div>
+              <div class="telemetry-val font-mono-tech" data-bind="helmet-pressure">
+                {% if app_state.helmet_detected %}2.4 N (Seated){% else %}0.0 N (Unseated){% endif %}
+              </div>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="telemetry-box">
+              <div class="telemetry-label">Virtual Bike Status</div>
+              <div class="telemetry-val font-mono-tech {% if app_state.engine_running %}text-success{% else %}text-secondary-soft{% endif %}"
+                   data-bind="home-engine-badge">{{ "BIKE ON" if app_state.engine_running else "BIKE OFF" }}</div>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="telemetry-box">
+              <div class="telemetry-label">System Permission Output</div>
+              <div class="telemetry-val {% if app_state.permission_granted %}text-success{% else %}text-danger{% endif %}"
+                   data-bind="permission-status">{{ app_state.permission_status }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2 mt-4 pt-3 border-top border-secondary border-opacity-25">
+        <a href="{{ url_for('simulation_page') }}" class="btn-auto btn-auto-blue flex-fill">
+          <i class="bi bi-lightning-charge-fill"></i> Go to Bike Dashboard &amp; Speed
+        </a>
+        <a href="{{ url_for('history_page') }}" class="btn-auto btn-auto-outline flex-fill">
+          <i class="bi bi-clock-history"></i> View History
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Info Card -->
+<div class="auto-card mt-4">
+  <div class="row g-3 align-items-center">
+      <div class="col-md-8">
+      <div class="fw-bold text-white mb-1">
+        <i class="bi bi-broadcast text-success me-2"></i>IR Sensor Auto-Start Mode
+      </div>
+      <p class="text-secondary-soft small mb-0">
+        When <strong class="text-white">IR Auto-Start</strong> is ON, detecting the helmet (via button or ESP32 IR sensor on <code class="text-info">GPIO 34</code>)
+        <strong class="text-success">automatically starts the simulated bike</strong>. Removing the helmet immediately stops it at <strong class="text-white">0 km/h</strong>.
+      </p>
+    </div>
+    <div class="col-md-4 text-md-end">
+      <button type="button" class="btn-auto {% if app_state.auto_start_enabled %}btn-auto-green{% else %}btn-auto-outline{% endif %} py-2 px-3 small"
+              data-action="toggle-auto-start" data-bind="auto-start-btn">
+        <i class="bi bi-lightning-charge-fill"></i>
+        <span data-bind="auto-start-label">IR Auto-Start: {{ "ON" if app_state.auto_start_enabled else "OFF" }}</span>
+      </button>
+    </div>
+  </div>
+</div>
+{% endblock %}

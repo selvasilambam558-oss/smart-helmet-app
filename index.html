@@ -1,0 +1,275 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Hero Banner -->
+<section class="hero-banner mb-4">
+  <div class="row align-items-center g-3">
+    <div class="col-lg-8">
+      <div class="d-flex align-items-center gap-3 mb-2">
+        <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="Smart Helmet Logo" width="56" height="56" />
+        <div>
+          <span class="status-badge is-info py-1 px-2 mb-1" style="font-size:0.68rem;">
+            <i class="bi bi-cpu-fill"></i> Final Year College Project
+          </span>
+          <h2 class="h4 fw-bold mb-0 text-white">SMART HELMET – HELMET DETECTION SYSTEM</h2>
+        </div>
+      </div>
+      <p class="text-secondary-soft mb-0 mt-2">
+        Real-time software simulation enforcing rider helmet safety. Virtual bike ignition permission, start/stop
+        control, and speed testing are <strong class="text-white">ONLY enabled</strong> when the
+        <strong class="text-info">Helmet is ON (DETECTED)</strong>.
+      </p>
+    </div>
+    <div class="col-lg-4 d-flex flex-wrap gap-2 justify-content-lg-end">
+      <a href="{{ url_for('simulation_page') }}" class="btn-auto btn-auto-blue">
+        <i class="bi bi-lightning-charge-fill"></i> Open Bike Cluster
+      </a>
+      <button type="button" class="btn-auto btn-auto-outline" data-bs-toggle="modal" data-bs-target="#resetModal">
+        <i class="bi bi-arrow-counterclockwise"></i> Reset
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- KPI Row -->
+<section class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="auto-card kpi-card">
+      <div>
+        <div class="kpi-label">Total Simulation Tests</div>
+        <div class="kpi-value font-mono-tech" data-bind="stat-total">{{ app_state.stats.total_tests }}</div>
+      </div>
+      <div class="kpi-icon blue"><i class="bi bi-activity"></i></div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="auto-card kpi-card">
+      <div>
+        <div class="kpi-label">Successful Requests</div>
+        <div class="kpi-value font-mono-tech text-success" data-bind="stat-granted">{{ app_state.stats.granted_count }}</div>
+      </div>
+      <div class="kpi-icon green"><i class="bi bi-check-circle-fill"></i></div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="auto-card kpi-card">
+      <div>
+        <div class="kpi-label">Rejected Requests</div>
+        <div class="kpi-value font-mono-tech text-danger" data-bind="stat-denied">{{ app_state.stats.denied_count }}</div>
+      </div>
+      <div class="kpi-icon red"><i class="bi bi-shield-x"></i></div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="auto-card kpi-card">
+      <div>
+        <div class="kpi-label">Approval Rate</div>
+        <div class="kpi-value font-mono-tech text-info" data-bind="stat-rate">{{ app_state.stats.approval_rate }}%</div>
+      </div>
+      <div class="kpi-icon cyan"><i class="bi bi-graph-up-arrow"></i></div>
+    </div>
+  </div>
+</section>
+
+<!-- Live Status Strip: Helmet + Permission -->
+<section class="row g-3 mb-4">
+  <div class="col-lg-6">
+    <div class="auto-card h-100 {% if app_state.helmet_detected %}state-granted{% else %}state-denied{% endif %}"
+         data-bind="helmet-card">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <span class="kpi-label mb-0"><i class="bi bi-shield-check me-1 text-info"></i> Helmet Detection</span>
+        <a href="{{ url_for('helmet_page') }}" class="small text-info">Details <i class="bi bi-arrow-right"></i></a>
+      </div>
+      <div class="status-readout mb-1 {% if app_state.helmet_detected %}is-on{% else %}is-off{% endif %}"
+           data-bind="helmet-status">{{ app_state.helmet_status }}</div>
+      <div class="small text-muted-soft font-mono-tech mb-3" data-bind="helmet-signal">
+        {% if app_state.helmet_detected %}HIGH (1) • IR LOCKED{% else %}LOW (0) • NO TARGET{% endif %}
+      </div>
+      <div class="d-flex gap-2">
+        <button type="button" class="btn-auto btn-auto-green flex-fill py-2" data-action="helmet-on">
+          <i class="bi bi-toggle-on"></i> Helmet ON
+        </button>
+        <button type="button" class="btn-auto btn-auto-red flex-fill py-2" data-action="helmet-off">
+          <i class="bi bi-toggle-off"></i> Helmet OFF
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="auto-card h-100 {% if app_state.permission_granted %}state-granted{% else %}state-denied{% endif %}"
+         data-bind="permission-card">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <span class="kpi-label mb-0"><i class="bi bi-cpu me-1 text-info"></i> System Permission</span>
+        <span class="small text-muted-soft font-mono-tech" data-bind="updated-at">{{ app_state.updated_at }}</span>
+      </div>
+      <div class="status-readout mb-1 {% if app_state.permission_granted %}is-on{% else %}is-off{% endif %}"
+           data-bind="permission-status">{{ app_state.permission_status }}</div>
+      <p class="small text-secondary-soft mb-3" data-bind="permission-reason">{{ app_state.reason }}</p>
+      <button type="button" class="btn-auto btn-start-engine py-2" data-action="start-request">
+        <i class="bi bi-power"></i> Bike Start Request
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- Quick Bike Start / Stop / Speed Strip -->
+<section class="auto-card mb-4 {% if app_state.is_overspeed %}state-denied{% elif app_state.engine_running %}state-granted{% endif %}"
+         data-bind="home-bike-card">
+  <div class="row g-3 align-items-center">
+    <div class="col-lg-5">
+      <div class="d-flex align-items-center gap-3">
+        <div class="kpi-icon {% if app_state.is_overspeed %}red{% elif app_state.engine_running %}green{% else %}blue{% endif %}">
+          <i class="bi bi-speedometer2"></i>
+        </div>
+        <div>
+          <div class="small text-uppercase text-muted-soft fw-bold" style="letter-spacing:0.1em;">Virtual Bike Status &amp; Speed</div>
+          <div class="d-flex align-items-baseline gap-2">
+            <span class="h3 fw-bold font-mono-tech mb-0 text-white" data-bind="home-speed">{{ app_state.speed_kmh }}</span>
+            <span class="small text-secondary-soft font-mono-tech">km/h</span>
+            <span class="status-badge {% if app_state.engine_running %}is-on{% else %}is-off{% endif %} py-1 px-2"
+                  style="font-size:0.68rem;" data-bind="home-engine-badge">
+              {% if app_state.engine_running %}BIKE ON{% else %}BIKE OFF{% endif %}
+            </span>
+          </div>
+          <div class="small text-muted-soft font-mono-tech">
+            Gear: <strong class="text-white" data-bind="cluster-gear">{{ app_state.gear }}</strong> &bull;
+            Limit: <strong class="text-warning"><span data-bind="speed-limit">{{ app_state.speed_limit_kmh }}</span> km/h</strong> &bull;
+            <span data-bind="speed-zone-label">{{ app_state.speed_zone_label }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-7 d-flex flex-wrap gap-2 justify-content-lg-end">
+      <button type="button" class="btn-auto btn-auto-green py-2 px-3" data-action="start-request">
+        <i class="bi bi-power"></i> Bike Start
+      </button>
+      <button type="button" class="btn-auto btn-auto-red py-2 px-3 speed-ctrl-btn"
+              data-action="stop-engine" {% if not app_state.engine_running %}disabled{% endif %}>
+        <i class="bi bi-stop-circle-fill"></i> Bike Stop
+      </button>
+      <button type="button" class="btn-auto btn-auto-blue py-2 px-3 speed-ctrl-btn"
+              data-action="speed-delta" data-delta="10" {% if not app_state.engine_running %}disabled{% endif %}>
+        <i class="bi bi-arrow-up-circle-fill"></i> +10 km/h
+      </button>
+      <button type="button" class="btn-auto btn-auto-outline py-2 px-3" data-action="check-speed">
+        <i class="bi bi-clipboard2-pulse-fill text-info"></i> Check Speed
+      </button>
+      <a href="{{ url_for('simulation_page') }}" class="btn-auto btn-auto-outline py-2 px-3">
+        Full Meter <i class="bi bi-arrow-right"></i>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Quick Start Result Banner -->
+<div id="startResultBanner"
+     class="result-banner mb-4 {% if app_state.permission_granted %}granted{% else %}denied{% endif %}">
+  <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2">
+    <div>
+      <div id="startResultTitle" class="fw-bold">
+        {% if app_state.permission_granted %}
+          <i class="bi bi-check-circle-fill me-2"></i>READY: START PERMISSION GRANTED
+        {% else %}
+          <i class="bi bi-shield-x me-2"></i>INTERLOCK ACTIVE: START PERMISSION DENIED
+        {% endif %}
+      </div>
+      <div id="startResultReason" class="small opacity-75 mt-1">{{ app_state.reason }}</div>
+    </div>
+    <span class="status-badge is-info"><i class="bi bi-laptop"></i> Simulated Only</span>
+  </div>
+</div>
+
+<!-- Truth Table & Recent Activity -->
+<section class="row g-3">
+  <div class="col-xl-4">
+    <div class="auto-card h-100">
+      <div class="section-heading">
+        <i class="bi bi-table"></i> Helmet Permission Logic
+      </div>
+      <div class="table-responsive">
+        <table class="table-auto">
+          <thead>
+            <tr>
+              <th>Helmet</th>
+              <th>Output</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in truth_table %}
+            <tr data-truth-row data-helmet="{{ 'true' if row.helmet_detected else 'false' }}">
+              <td>
+                <span class="status-badge {% if row.helmet_detected %}is-on{% else %}is-off{% endif %} py-1 px-2" style="font-size:0.7rem;">
+                  {{ row.helmet_label }}
+                </span>
+              </td>
+              <td>
+                <span class="status-badge {% if row.permission_granted %}is-granted{% else %}is-denied{% endif %} py-1 px-2" style="font-size:0.7rem;">
+                  {{ row.permission_status }}
+                </span>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="small text-muted-soft mt-3 mb-0">
+        <i class="bi bi-lightbulb text-warning me-1"></i>
+        The highlighted row matches your current live helmet state.
+      </p>
+    </div>
+  </div>
+
+  <div class="col-xl-8">
+    <div class="auto-card h-100">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <div class="section-heading mb-0">
+          <i class="bi bi-clock-history"></i> Recent Simulation Tests
+        </div>
+        <a href="{{ url_for('history_page') }}" class="small text-info">View All History <i class="bi bi-arrow-right"></i></a>
+      </div>
+      <div class="table-responsive">
+        <table class="table-auto">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Date &amp; Time</th>
+              <th>Helmet</th>
+              <th>Result</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+          <tbody id="recentHistoryBody" data-limit="5">
+            {% if recent_history %}
+              {% for row in recent_history %}
+              <tr>
+                <td class="font-mono-tech text-secondary-soft">#{{ row.id }}</td>
+                <td class="font-mono-tech text-nowrap">{{ row.timestamp }}</td>
+                <td>
+                  <span class="status-badge {% if row.helmet_status == 'DETECTED' %}is-on{% else %}is-off{% endif %} py-1 px-2" style="font-size:0.7rem;">
+                    {{ row.helmet_status }}
+                  </span>
+                </td>
+                <td>
+                  <span class="status-badge {% if row.is_granted %}is-granted{% else %}is-denied{% endif %} py-1 px-2" style="font-size:0.7rem;">
+                    {% if row.is_granted %}<i class="bi bi-check-circle-fill"></i> GRANTED{% else %}<i class="bi bi-x-circle-fill"></i> DENIED{% endif %}
+                  </span>
+                </td>
+                <td class="text-secondary-soft small">{{ row.reason }}</td>
+              </tr>
+              {% endfor %}
+            {% else %}
+              <tr>
+                <td colspan="5" class="text-center text-muted-soft py-4">
+                  <i class="bi bi-clock-history me-1"></i>
+                  No simulation attempts recorded yet. Press <strong>Bike Start</strong> to log your first test.
+                </td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

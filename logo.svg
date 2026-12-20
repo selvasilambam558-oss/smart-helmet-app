@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Smart Helmet Logo">
+  <defs>
+    <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="55%" stop-color="#2563eb" />
+      <stop offset="100%" stop-color="#10b981" />
+    </linearGradient>
+    <linearGradient id="visorGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#22c55e" stop-opacity="0.9" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="#0b1528" stroke="url(#shieldGrad)" stroke-width="2.5"/>
+  <!-- Helmet shell -->
+  <path d="M16 37c0-11 7.2-19 17.8-19 8.9 0 14.7 6.2 14.7 14.5 0 2.6-.7 4.7-1.6 6.2l-1.9 3.3c-.6 1.1-1.7 1.8-3 1.8H21.2c-2.9 0-5.2-2.4-5.2-5.3V37z"
+        fill="#13223e" stroke="#60a5fa" stroke-width="2" stroke-linejoin="round"/>
+  <!-- Visor -->
+  <path d="M29 25.5c5.8-.3 13 .5 17.6 3.5.7.5 1.1 1.4.9 2.3l-.5 2.4c-.2 1-1.1 1.7-2.2 1.7H30.5c-1.8 0-3.1-1.5-2.9-3.2l.4-5.2c.1-.8.5-1.5 1-1.5z"
+        fill="url(#visorGrad)"/>
+  <!-- Visor highlight -->
+  <path d="M31.5 28.2l11.5 1.2" stroke="#e0f2fe" stroke-width="1.3" stroke-linecap="round" opacity="0.8"/>
+  <!-- Chin strap -->
+  <path d="M24.5 43.8l3.5 5.4c.6.9 1.6 1.4 2.7 1.4h2.6c1.1 0 2.1-.5 2.7-1.4l3.5-5.4"
+        fill="none" stroke="#22c55e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Lock dot on strap -->
+  <circle cx="32" cy="50.4" r="2.2" fill="#22c55e"/>
+  <!-- Sensor pulse arcs -->
+  <path d="M13 24.5a21 21 0 0 1 5-8" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" opacity="0.85"/>
+  <path d="M9.5 23.2a25 25 0 0 1 6-9.5" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-linecap="round" opacity="0.45"/>
+</svg>

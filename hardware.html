@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Hero Banner -->
+<section class="hero-banner mb-4">
+  <div class="row align-items-center g-3">
+    <div class="col-lg-8">
+      <span class="status-badge is-on py-1 px-2 mb-2" style="font-size:0.68rem;">
+        <i class="bi bi-cpu-fill"></i> Safe Tabletop College Prototype
+      </span>
+      <h2 class="h3 fw-bold text-white mb-1">ESP32 + L298N Toy DC Motor Hardware Demo</h2>
+      <p class="text-secondary-soft mb-0">
+        Connect this Flask website wirelessly over Wi-Fi to a safe <strong class="text-white">small tabletop DC toy motor wheel</strong>,
+        status LEDs, and an <strong class="text-warning">overspeed alert buzzer</strong> — perfect for Final Year Viva &amp; Exhibition!
+      </p>
+    </div>
+    <div class="col-lg-4 d-flex flex-wrap gap-2 justify-content-lg-end">
+      <a href="{{ url_for('api_download_esp32_code') }}" class="btn-auto btn-auto-green">
+        <i class="bi bi-download"></i> Download .INO Code
+      </a>
+      <button type="button" class="btn-auto btn-auto-outline" data-action="copy-esp32-code">
+        <i class="bi bi-clipboard"></i> Copy Code
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- Safety Warning -->
+<div class="result-banner denied mb-4">
+  <div class="fw-bold mb-1">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i>Important Safety Warning / பாதுகாப்பு எச்சரிக்கை
+  </div>
+  <div class="small">
+    This circuit is <strong>strictly for a small tabletop DC toy motor demonstration</strong>. Never connect it to a real motorcycle
+    ignition, starter relay, ECU, or throttle cable.
+  </div>
+</div>
+
+<!-- Block Diagram + Components -->
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="auto-card h-100">
+      <div class="section-heading">
+        <i class="bi bi-diagram-3-fill"></i> Wireless Architecture Block Diagram
+      </div>
+      <div class="row g-2 text-center">
+        <div class="col-12">
+          <div class="telemetry-box" style="border-color: rgba(56,189,248,0.45);">
+            <i class="bi bi-laptop fs-4 text-info"></i>
+            <div class="fw-bold text-white mt-1">Laptop Flask Dashboard</div>
+            <div class="small text-muted-soft font-mono-tech">GET /api/state &bull; POST /api/helmet</div>
+          </div>
+        </div>
+        <div class="col-12 text-info font-mono-tech small">&#8595; Wi-Fi / Mobile Hotspot &#8595;</div>
+        <div class="col-12">
+          <div class="telemetry-box" style="border-color: rgba(34,197,94,0.45);">
+            <i class="bi bi-cpu fs-4 text-success"></i>
+            <div class="fw-bold text-white mt-1">ESP32 DevKit V1</div>
+            <div class="small text-muted-soft">Reads Speed &amp; Limit + Optional IR Sensor (GPIO 34)</div>
+          </div>
+        </div>
+        <div class="col-4">
+          <div class="telemetry-box py-2 px-1 h-100">
+            <i class="bi bi-gear-wide-connected text-info"></i>
+            <div class="small fw-bold text-white mt-1">L298N + DC Wheel</div>
+            <div class="text-muted-soft" style="font-size:0.7rem;">PWM 0–255</div>
+          </div>
+        </div>
+        <div class="col-4">
+          <div class="telemetry-box py-2 px-1 h-100">
+            <i class="bi bi-lightbulb-fill text-success"></i>
+            <div class="small fw-bold text-white mt-1">Green / Red LEDs</div>
+            <div class="text-muted-soft" style="font-size:0.7rem;">Helmet Status</div>
+          </div>
+        </div>
+        <div class="col-4">
+          <div class="telemetry-box py-2 px-1 h-100">
+            <i class="bi bi-volume-up-fill text-warning"></i>
+            <div class="small fw-bold text-white mt-1">5V Buzzer</div>
+            <div class="text-muted-soft" style="font-size:0.7rem;">Overspeed Alert</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Components List & Estimate -->
+  <div class="col-lg-6">
+    <div class="auto-card h-100">
+      <div class="section-heading">
+        <i class="bi bi-box-seam-fill"></i> Components List &amp; Approx Cost (₹)
+      </div>
+      <div class="table-responsive">
+        <table class="table-auto">
+          <thead>
+            <tr>
+              <th>Component</th>
+              <th>Qty</th>
+              <th class="text-end">Est. Price</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>ESP32 DevKit V1 (Wi-Fi)</td><td class="font-mono-tech">1</td><td class="text-end font-mono-tech">₹400–500</td></tr>
+            <tr><td>L298N Motor Driver Module</td><td class="font-mono-tech">1</td><td class="text-end font-mono-tech">₹120–180</td></tr>
+            <tr><td>12V/6V Geared DC Toy Motor + Wheel</td><td class="font-mono-tech">1</td><td class="text-end font-mono-tech">₹150–250</td></tr>
+            <tr><td>IR Proximity Sensor *(Optional)*</td><td class="font-mono-tech">1</td><td class="text-end font-mono-tech">₹40–60</td></tr>
+            <tr><td>Green &amp; Red LEDs + 220Ω Resistors</td><td class="font-mono-tech">2</td><td class="text-end font-mono-tech">₹20</td></tr>
+            <tr><td>5V Active Buzzer</td><td class="font-mono-tech">1</td><td class="text-end font-mono-tech">₹30</td></tr>
+            <tr><td>9V/12V Adapter + Breadboard + Wires</td><td class="font-mono-tech">1 set</td><td class="text-end font-mono-tech">₹270–320</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top border-secondary border-opacity-25">
+        <span class="small fw-bold text-secondary-soft">Estimated Total Budget</span>
+        <span class="fw-bold font-mono-tech text-success">₹1,030 – ₹1,360</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Wiring Table + Setup Instructions -->
+<div class="row g-4 mb-4">
+  <div class="col-lg-7">
+    <div class="auto-card h-100">
+      <div class="section-heading">
+        <i class="bi bi-plug-fill"></i> ESP32 Pin-by-Pin Wiring Table
+      </div>
+      <div class="table-responsive">
+        <table class="table-auto">
+          <thead>
+            <tr>
+              <th>ESP32 Pin</th>
+              <th>Connect To</th>
+              <th>Purpose</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="font-mono-tech text-info">GPIO 25</td><td>L298N <code>ENA</code> *(remove jumper)*</td><td>PWM Speed (0–255)</td></tr>
+            <tr><td class="font-mono-tech text-info">GPIO 26</td><td>L298N <code>IN1</code></td><td>Motor Direction +</td></tr>
+            <tr><td class="font-mono-tech text-info">GPIO 27</td><td>L298N <code>IN2</code></td><td>Motor Direction −</td></tr>
+            <tr><td class="font-mono-tech text-success">GPIO 14</td><td>Green LED (+) via 220Ω</td><td>Helmet ON &amp; Running</td></tr>
+            <tr><td class="font-mono-tech text-danger">GPIO 12</td><td>Red LED (+) via 220Ω</td><td>Helmet OFF / Locked</td></tr>
+            <tr><td class="font-mono-tech text-warning">GPIO 13</td><td>5V Active Buzzer (+)</td><td>Overspeed Warning</td></tr>
+            <tr><td class="font-mono-tech text-info">GPIO 34</td><td>IR Sensor <code>OUT</code> *(Auto-Start)*</td><td>Helmet ON &rarr; Auto-Start Bike</td></tr>
+            <tr><td class="font-mono-tech text-white">GND</td><td>L298N <code>GND</code> + LED/Buzzer GND</td><td><strong>Common Ground</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="auto-card h-100">
+      <div class="section-heading">
+        <i class="bi bi-wifi"></i> Wi-Fi Hotspot Setup (Laptop + ESP32)
+      </div>
+      <ol class="small text-secondary-soft ps-3 mb-3">
+        <li class="mb-2">Connect both your laptop and ESP32 to the <strong class="text-white">same Mobile Hotspot / Wi-Fi</strong>.</li>
+        <li class="mb-2">Run <code class="text-info">ipconfig</code> in PowerShell to find your laptop's IPv4 (e.g., <code class="text-info">192.168.43.50</code>).</li>
+        <li class="mb-2">Start Flask on your LAN:</li>
+      </ol>
+      <div class="telemetry-box font-mono-tech small mb-3">
+        <div class="text-info">$env:FLASK_HOST="0.0.0.0"</div>
+        <div class="text-success">.\.venv\Scripts\python.exe app.py</div>
+      </div>
+      <p class="small text-secondary-soft mb-0">
+        Update <code>WIFI_SSID</code>, <code>WIFI_PASSWORD</code>, and <code>SERVER_BASE</code> inside the code below, install
+        <strong class="text-white">ArduinoJson</strong> in Arduino IDE, and upload to ESP32! Full Tamil guide is saved at
+        <code>hardware_demo/HARDWARE_GUIDE_TAMIL.md</code>.
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- Copyable ESP32 Arduino Code -->
+<section class="auto-card">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <div class="section-heading mb-0">
+      <i class="bi bi-code-slash"></i> esp32_smart_helmet_demo.ino
+    </div>
+    <div class="d-flex gap-2">
+      <button type="button" class="btn-auto btn-auto-outline py-1 px-3 small" data-action="copy-esp32-code">
+        <i class="bi bi-clipboard"></i> Copy Code
+      </button>
+      <a href="{{ url_for('api_download_esp32_code') }}" class="btn-auto btn-auto-blue py-1 px-3 small">
+        <i class="bi bi-download"></i> Download .ino
+      </a>
+    </div>
+  </div>
+  <pre id="esp32CodeBlock" class="telemetry-box font-mono-tech small mb-0"
+       style="max-height:460px; overflow:auto; white-space:pre; color:#cbd5e1;">{{ esp32_code }}</pre>
+</section>
+{% endblock %}

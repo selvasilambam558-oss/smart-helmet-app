@@ -1,0 +1,63 @@
+{
+  "name": "Smart Helmet – Helmet Detection System",
+  "short_name": "Smart Helmet",
+  "description": "Laptop-based Smart Helmet safety simulation app with helmet detection, virtual bike start/stop, speedometer check, and SQLite history.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#050914",
+  "theme_color": "#080f1f",
+  "categories": ["education", "utilities"],
+  "icons": [
+    {
+      "src": "/static/images/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/images/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/images/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/static/images/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Bike Dashboard",
+      "short_name": "Simulation",
+      "description": "Start/stop virtual bike and check speed",
+      "url": "/simulation",
+      "icons": [{ "src": "/static/images/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Helmet Detection",
+      "short_name": "Helmet",
+      "description": "Simulate Helmet ON / OFF sensor",
+      "url": "/helmet",
+      "icons": [{ "src": "/static/images/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Simulation History",
+      "short_name": "History",
+      "description": "View saved test logs and export CSV",
+      "url": "/history",
+      "icons": [{ "src": "/static/images/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}
