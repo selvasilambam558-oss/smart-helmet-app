@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#080f1f" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Smart Helmet" />
+<title>Smart Helmet – Offline App (Works Anytime)</title>
+<style>
+  :root {
+    --bg: #050914;
+    --card: #0d1629;
+    --card2: #0a1222;
+    --border: rgba(148,163,184,0.16);
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --dim: #64748b;
+    --blue: #3b82f6;
+    --cyan: #38bdf8;
+    --green: #22c55e;
+    --red: #ef4444;
+    --amber: #f59e0b;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; min-height: 100vh;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(37,99,235,0.18), transparent 40%),
+      radial-gradient(circle at 85% 5%, rgba(16,185,129,0.12), transparent 36%),
+      var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .mono { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 14px 14px 92px; }
+
+  /* Header */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: rgba(8,15,31,0.92); border: 1px solid var(--border);
+    border-radius: 16px; padding: 12px 14px; margin-bottom: 14px;
+    position: sticky; top: 8px; z-index: 50; backdrop-filter: blur(12px);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand-title { font-weight: 800; font-size: 0.95rem; letter-spacing: 0.03em; line-height: 1.15; }
+  .brand-sub { font-size: 0.68rem; color: var(--cyan); text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 999px;
+    font-size: 0.7rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase;
+    white-space: nowrap; border: 1px solid transparent;
+  }
+  .pill.green { background: rgba(34,197,94,0.15); border-color: rgba(34,197,94,0.48); color: #86efac; }
+  .pill.red { background: rgba(239,68,68,0.15); border-color: rgba(239,68,68,0.48); color: #fca5a5; }
+  .pill.blue { background: rgba(56,189,248,0.15); border-color: rgba(56,189,248,0.42); color: #7dd3fc; }
+  .pill.amber { background: rgba(245,158,11,0.15); border-color: rgba(245,158,11,0.45); color: #fde68a; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .dot.green { background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .dot.red { background: var(--red); box-shadow: 0 0 8px var(--red); }
+
+  /* Tabs (mobile bottom bar, desktop top bar) */
+  .nav-tabs {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+    background: rgba(8,15,31,0.96); border: 1px solid var(--border);
+    padding: 6px; border-radius: 16px; margin-bottom: 14px;
+  }
+  .tab-btn {
+    border: 1px solid transparent; background: transparent; color: var(--muted);
+    padding: 9px 6px; border-radius: 11px; font-weight: 700; font-size: 0.78rem;
+    cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center;
+    justify-content: center; gap: 6px;
+  }
+  .tab-btn.active {
+    color: #fff; background: linear-gradient(135deg, rgba(37,99,235,0.4), rgba(56,189,248,0.18));
+    border-color: rgba(56,189,248,0.48);
+  }
+  @media (max-width: 640px) {
+    .nav-tabs {
+      position: fixed; left: 10px; right: 10px; bottom: 10px; margin: 0; z-index: 60;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.7);
+    }
+    .tab-btn { flex-direction: column; font-size: 0.68rem; gap: 3px; padding: 8px 4px; }
+  }
+
+  /* Cards & Grid */
+  .card {
+    background: linear-gradient(160deg, rgba(16,27,51,0.95), rgba(10,18,34,0.98));
+    border: 1px solid var(--border); border-radius: 18px; padding: 18px;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.4); margin-bottom: 14px;
+  }
+  .card.ok { border-color: rgba(34,197,94,0.52); }
+  .card.bad { border-color: rgba(239,68,68,0.5); }
+  .card.overspeed {
+    border-color: rgba(239,68,68,0.9);
+    animation: warnPulse 1s infinite alternate;
+  }
+  @keyframes warnPulse {
+    from { box-shadow: 0 0 16px rgba(239,68,68,0.28); }
+    to   { box-shadow: 0 0 38px rgba(239,68,68,0.58); }
+  }
+  .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  @media (max-width: 720px) { .grid2 { grid-template-columns: 1fr; } .grid4 { grid-template-columns: repeat(2, 1fr); } }
+  .h-title { font-size: 0.9rem; font-weight: 800; color: #fff; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+  .label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; }
+  .big-val { font-size: 1.7rem; font-weight: 800; line-height: 1.1; margin-top: 4px; }
+  .sub-box { background: rgba(5,9,20,0.72); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+
+  /* Buttons */
+  .btn {
+    border: 1px solid transparent; border-radius: 12px; padding: 11px 14px;
+    font-weight: 800; font-size: 0.85rem; cursor: pointer; transition: transform 0.12s ease, filter 0.2s ease;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; color: #fff;
+  }
+  .btn:active { transform: scale(0.96); }
+  .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+  .btn-green { background: linear-gradient(135deg, #16a34a, #10b981); }
+  .btn-red { background: linear-gradient(135deg, #dc2626, #b91c1c); }
+  .btn-blue { background: linear-gradient(135deg, #2563eb, #0284c7); }
+  .btn-ghost { background: rgba(15,23,42,0.85); border-color: var(--border); color: var(--text); }
+  .btn-start { background: linear-gradient(135deg, #2563eb, #0ea5e9 55%, #10b981); }
+  .w100 { width: 100%; }
+  .row-gap { display: flex; gap: 8px; flex-wrap: wrap; }
+  .row-gap > * { flex: 1 1 auto; }
+
+  /* Speedometer */
+  .needle { transform-origin: 150px 150px; transition: transform 0.55s cubic-bezier(0.22,1,0.36,1); }
+  .road {
+    position: relative; height: 16px; border-radius: 999px; overflow: hidden;
+    background: #060b16; border: 1px solid var(--border); margin: 10px 0 6px;
+  }
+  .road-lines {
+    position: absolute; inset: 0; opacity: 0.22;
+    background: repeating-linear-gradient(90deg, transparent 0 22px, rgba(56,189,248,0.85) 22px 44px);
+    background-size: 44px 4px; background-position: 0 center; background-repeat: repeat-x;
+  }
+  .road-lines.moving { opacity: 0.95; animation: scrollRoad var(--dur, 1.4s) linear infinite; }
+  .road-lines.over {
+    background: repeating-linear-gradient(90deg, transparent 0 22px, rgba(239,68,68,0.95) 22px 44px);
+    background-size: 44px 4px; background-repeat: repeat-x;
+  }
+  @keyframes scrollRoad { from { background-position: 0 center; } to { background-position: -44px center; } }
+  .slider {
+    -webkit-appearance: none; appearance: none; width: 100%; height: 11px; border-radius: 999px;
+    background: linear-gradient(90deg, #22c55e, #38bdf8 50%, #f59e0b 72%, #ef4444); outline: none; margin: 8px 0 12px;
+  }
+  .slider:disabled { opacity: 0.35; }
+  .slider::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 26px; height: 26px; border-radius: 50%;
+    background: #fff; border: 3px solid var(--cyan); box-shadow: 0 0 12px rgba(56,189,248,0.75);
+  }
+  input[type="number"], input[type="search"] {
+    background: #050914; border: 1px solid var(--border); color: #fff; border-radius: 10px;
+    padding: 9px 11px; font-size: 0.88rem; outline: none;
+  }
+  input:focus { border-color: var(--cyan); }
+
+  /* Table */
+  .tbl-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  th { text-align: left; padding: 10px 8px; color: var(--muted); font-size: 0.7rem; text-transform: uppercase; border-bottom: 1px solid var(--border); }
+  td { padding: 10px 8px; border-bottom: 1px solid rgba(148,163,184,0.09); }
+  .hidden { display: none !important; }
+  .muted { color: var(--muted); font-size: 0.82rem; }
+  .toast {
+    position: fixed; right: 14px; top: 76px; z-index: 90; max-width: 320px;
+    background: #0f1b33; border: 1px solid var(--cyan); color: #fff; padding: 11px 14px;
+    border-radius: 12px; font-size: 0.84rem; font-weight: 600; box-shadow: 0 10px 26px rgba(0,0,0,0.6);
+  }
+  .toast.ok { border-color: var(--green); }
+  .toast.bad { border-color: var(--red); }
+  .center { text-align: center; }
+  .sound-btn {
+    background: rgba(15,23,42,0.85); border: 1px solid var(--border); color: var(--muted);
+    width: 36px; height: 36px; border-radius: 10px; cursor: pointer; font-size: 1rem;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 64 64" aria-label="Logo">
+        <defs>
+          <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#38bdf8"/><stop offset="55%" stop-color="#2563eb"/><stop offset="100%" stop-color="#10b981"/>
+          </linearGradient>
+        </defs>
+        <rect x="2" y="2" width="60" height="60" rx="16" fill="#0b1528" stroke="url(#g1)" stroke-width="3"/>
+        <path d="M16 37c0-11 7.2-19 17.8-19 8.9 0 14.7 6.2 14.7 14.5 0 2.6-.7 4.7-1.6 6.2l-1.9 3.3c-.6 1.1-1.7 1.8-3 1.8H21.2c-2.9 0-5.2-2.4-5.2-5.3V37z" fill="#13223e" stroke="#60a5fa" stroke-width="2.2"/>
+        <path d="M29 25.5c5.8-.3 13 .5 17.6 3.5.7.5 1.1 1.4.9 2.3l-.5 2.4c-.2 1-1.1 1.7-2.2 1.7H30.5c-1.8 0-3.1-1.5-2.9-3.2l.4-5.2c.1-.8.5-1.5 1-1.5z" fill="#22c55e"/>
+        <circle cx="22" cy="34" r="2.2" fill="#38bdf8"/>
+      </svg>
+      <div>
+        <div class="brand-title">SMART HELMET</div>
+        <div class="brand-sub">Offline App &bull; Works Anytime</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <span id="topPill" class="pill red"><span id="topDot" class="dot red"></span><span id="topTxt">DENIED</span></span>
+      <button id="muteBtn" class="sound-btn" title="Toggle Sound">🔊</button>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="nav-tabs" aria-label="App Navigation">
+    <button class="tab-btn active" data-tab="sim">⚡<span>Bike &amp; Speed</span></button>
+    <button class="tab-btn" data-tab="helmet">🛡<span>Helmet</span></button>
+    <button class="tab-btn" data-tab="history">🕒<span>History</span></button>
+    <button class="tab-btn" data-tab="info">ℹ<span>Guide</span></button>
+  </nav>
+
+  <!-- TAB 1: BIKE & SPEED -->
+  <section id="tab-sim">
+    <div class="card" id="clusterCard">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+        <div>
+          <div class="label" style="color:var(--cyan);">Virtual Motorcycle Dashboard</div>
+          <div class="muted" style="font-size:0.74rem;">100% Offline Simulation &bull; No Server Needed</div>
+        </div>
+        <span id="enginePill" class="pill red">BIKE OFF</span>
+      </div>
+
+      <!-- Radial Speedometer -->
+      <div class="center">
+        <svg viewBox="0 0 300 220" width="290" height="212" style="max-width:100%;">
+          <defs>
+            <linearGradient id="arcG" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#22c55e"/><stop offset="52%" stop-color="#38bdf8"/>
+              <stop offset="74%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#ef4444"/>
+            </linearGradient>
+          </defs>
+          <path d="M46 185 A118 118 0 1 1 254 185" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="18" stroke-linecap="round"/>
+          <path d="M46 185 A118 118 0 1 1 254 185" fill="none" stroke="url(#arcG)" stroke-width="10" stroke-linecap="round"/>
+          <text x="58" y="198" fill="#86efac" font-size="11" font-weight="700">0</text>
+          <text x="38" y="140" fill="#86efac" font-size="11">20</text>
+          <text x="64" y="78" fill="#7dd3fc" font-size="11">40</text>
+          <text x="150" y="47" fill="#38bdf8" font-size="11" font-weight="700" text-anchor="middle">60</text>
+          <text x="220" y="78" fill="#f59e0b" font-size="11">80</text>
+          <text x="242" y="140" fill="#f87171" font-size="11">100</text>
+          <text x="222" y="198" fill="#ef4444" font-size="11" font-weight="700">120</text>
+          <g id="needle" class="needle" style="transform:rotate(-120deg);">
+            <line x1="150" y1="150" x2="150" y2="54" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round"/>
+            <circle cx="150" cy="150" r="13" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/>
+            <circle cx="150" cy="150" r="4.5" fill="#38bdf8"/>
+          </g>
+          <text id="speedNum" x="150" y="187" text-anchor="middle" font-size="38" font-weight="800" fill="#f8fafc" class="mono">0</text>
+          <text x="150" y="203" text-anchor="middle" font-size="10" font-weight="700" fill="#94a3b8">KM/H</text>
+          <text id="rpmTxt" x="150" y="218" text-anchor="middle" font-size="11" font-weight="700" fill="#38bdf8" class="mono">0 RPM</text>
+        </svg>
+        <div><span id="zonePill" class="pill blue">ENGINE STANDBY</span></div>
+      </div>
+
+      <div class="road"><div id="roadLines" class="road-lines"></div></div>
+
+      <!-- Helmet & Auto-Start quick strip -->
+      <div class="sub-box" style="margin:12px 0;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <span class="label">Helmet Sensor (IR Auto-Start)</span>
+          <button id="autoStartBtn" class="btn btn-green" style="padding:5px 10px;font-size:0.72rem;">Auto-Start: ON</button>
+        </div>
+        <div class="row-gap">
+          <button class="btn btn-green" onclick="setHelmet(true)">✓ Helmet ON</button>
+          <button class="btn btn-red" onclick="setHelmet(false)">✕ Helmet OFF</button>
+        </div>
+      </div>
+
+      <!-- Bike Start / Stop -->
+      <div class="row-gap" style="margin-bottom:12px;">
+        <button class="btn btn-start" onclick="startBike()">⚡ Bike Start</button>
+        <button id="stopBtn" class="btn btn-red" onclick="stopBike()" disabled>■ Bike Stop</button>
+      </div>
+
+      <!-- Speed Control -->
+      <div class="sub-box" style="margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="label">Speed Control (0–120 km/h)</span>
+          <span class="mono" style="font-size:0.75rem;color:var(--cyan);">Top: <b id="maxSpd">0</b> km/h</span>
+        </div>
+        <input id="spdSlider" type="range" min="0" max="120" value="0" class="slider" disabled />
+        <div class="row-gap" style="margin-bottom:8px;">
+          <button class="btn btn-green spd-btn" onclick="deltaSpeed(10)" disabled>+10</button>
+          <button class="btn btn-blue spd-btn" onclick="deltaSpeed(-10)" disabled>-10</button>
+          <button class="btn btn-red spd-btn" onclick="setSpeed(0)" disabled>Brake 0</button>
+          <button class="btn btn-ghost" onclick="checkSpeed()">Check</button>
+        </div>
+        <div class="row-gap">
+          <button class="btn btn-ghost spd-btn" style="padding:7px;font-size:0.74rem;" onclick="setSpeed(30)" disabled>City 30</button>
+          <button class="btn btn-ghost spd-btn" style="padding:7px;font-size:0.74rem;" onclick="setSpeed(60)" disabled>Cruise 60</button>
+          <button class="btn btn-ghost spd-btn" style="padding:7px;font-size:0.74rem;" onclick="setSpeed(90)" disabled>High 90</button>
+          <button class="btn btn-ghost spd-btn" style="padding:7px;font-size:0.74rem;" onclick="setSpeed(120)" disabled>Top 120</button>
+        </div>
+      </div>
+
+      <!-- Custom Overspeed Limit -->
+      <div class="sub-box" style="margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span class="label" style="color:#fde68a;">Overspeed Alert Limit</span>
+          <span class="pill amber" style="font-size:0.68rem;">LIMIT: <span id="limLbl">80</span> KM/H</span>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <input id="limInput" type="number" min="20" max="120" value="80" style="width:86px;" class="mono" />
+          <button class="btn btn-blue" style="padding:9px 14px;" onclick="applyLimit()">Set Limit</button>
+          <button class="btn btn-ghost" style="padding:7px 10px;font-size:0.75rem;" onclick="setLimit(40)">40</button>
+          <button class="btn btn-ghost" style="padding:7px 10px;font-size:0.75rem;" onclick="setLimit(60)">60</button>
+          <button class="btn btn-ghost" style="padding:7px 10px;font-size:0.75rem;" onclick="setLimit(80)">80</button>
+          <button class="btn btn-ghost" style="padding:7px 10px;font-size:0.75rem;" onclick="setLimit(100)">100</button>
+        </div>
+      </div>
+
+      <!-- Telemetry Mini Strip -->
+      <div class="grid3">
+        <div class="sub-box center"><div class="label">Gear</div><div id="gearVal" class="big-val mono" style="color:var(--green);">N</div></div>
+        <div class="sub-box center"><div class="label">Tests</div><div id="statTotal" class="big-val mono" style="color:var(--cyan);">0</div></div>
+        <div class="sub-box center"><div class="label">Granted</div><div id="statGrant" class="big-val mono" style="color:var(--green);">0</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: HELMET -->
+  <section id="tab-helmet" class="hidden">
+    <div class="card center" id="helmetCard">
+      <div class="h-title" style="justify-content:center;">Virtual Helmet Sensor</div>
+      <svg viewBox="0 0 240 190" width="220" height="174">
+        <path id="hWave1" d="M40 76a78 78 0 0 1 20-34" fill="none" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
+        <path id="hWave2" d="M200 76a78 78 0 0 0-20-34" fill="none" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
+        <path d="M52 118c0-42 28-72 70-72 34 0 58 24 58 56 0 10-3 19-7 25l-8 14c-3 5-8 8-14 8H74c-12 0-22-10-22-22v-9z" fill="#111f38" stroke="#60a5fa" stroke-width="4"/>
+        <path id="hVisor" d="M108 78c24-1 51 3 69 15 3 2 5 6 4 10l-2 10c-1 4-5 7-10 7h-55c-8 0-14-7-13-15l2-20c0-4 2-7 5-7z" fill="#ef4444" opacity="0.5"/>
+        <circle cx="88" cy="116" r="7" fill="#38bdf8"/>
+      </svg>
+      <div id="helmetBig" class="big-val" style="color:var(--red);margin:6px 0 14px;">NOT DETECTED</div>
+      <div class="row-gap" style="max-width:400px;margin:0 auto 14px;">
+        <button class="btn btn-green" onclick="setHelmet(true)">Helmet ON</button>
+        <button class="btn btn-red" onclick="setHelmet(false)">Helmet OFF</button>
+      </div>
+      <div class="sub-box" style="text-align:left;">
+        <div class="label" style="color:var(--cyan);">IR Auto-Start Mode</div>
+        <p class="muted" style="margin:6px 0 0;">
+          When <b>Auto-Start is ON</b>, turning Helmet ON automatically starts the simulated bike. Removing the helmet immediately stops it and resets speed to <b>0 km/h</b>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: HISTORY -->
+  <section id="tab-history" class="hidden">
+    <div class="grid4" style="margin-bottom:12px;">
+      <div class="card center" style="margin:0;padding:12px;"><div class="label">Total</div><div id="hTotal" class="big-val mono">0</div></div>
+      <div class="card center" style="margin:0;padding:12px;"><div class="label">Granted</div><div id="hGrant" class="big-val mono" style="color:var(--green);">0</div></div>
+      <div class="card center" style="margin:0;padding:12px;"><div class="label">Denied</div><div id="hDeny" class="big-val mono" style="color:var(--red);">0</div></div>
+      <div class="card center" style="margin:0;padding:12px;"><div class="label">Rate</div><div id="hRate" class="big-val mono" style="color:var(--cyan);">0%</div></div>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <div class="h-title" style="margin:0;">Saved Test History (Device Storage)</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-blue" style="padding:7px 11px;font-size:0.75rem;" onclick="exportCsv()">⬇ CSV</button>
+          <button class="btn btn-red" style="padding:7px 11px;font-size:0.75rem;" onclick="resetAll()">↺ Reset</button>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Time</th><th>Helmet</th><th>Result</th><th>Details</th></tr></thead>
+          <tbody id="histBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: GUIDE -->
+  <section id="tab-info" class="hidden">
+    <div class="card">
+      <div class="h-title">Smart Helmet – Offline Standalone App</div>
+      <p class="muted">
+        This single HTML file runs <b>100% locally</b> inside your phone or laptop browser with <b>zero server, zero Python, and zero internet needed</b>.
+        All test history and settings are saved automatically on your device (<span class="mono">localStorage</span>).
+      </p>
+      <div class="sub-box" style="margin:12px 0;border-color:rgba(245,158,11,0.45);">
+        <div class="label" style="color:#fde68a;">Safety Disclaimer</div>
+        <div class="muted" style="margin-top:4px;">
+          Strictly a software simulation for college project demonstration. Never connects to or controls a real motorcycle ignition or throttle.
+        </div>
+      </div>
+      <div class="sub-box">
+        <div class="label" style="color:var(--cyan);">Truth Table</div>
+        <table style="margin-top:6px;">
+          <tr><td><b>Helmet ON</b></td><td><span class="pill green">PERMISSION GRANTED</span></td></tr>
+          <tr><td><b>Helmet OFF</b></td><td><span class="pill red">PERMISSION DENIED</span></td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="toastBox"></div>
+
+<script>
+const KEY = "smart_helmet_offline_state_v1";
+const SOUND_KEY = "smart_helmet_offline_sound";
+const defaults = {
+  helmet: false, engine: false, speed: 0, maxSpeed: 0, limit: 80, autoStart: true, history: []
+};
+let S = load();
+
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    return raw ? { ...defaults, ...JSON.parse(raw) } : { ...defaults, history: [] };
+  } catch { return { ...defaults, history: [] }; }
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} }
+
+function soundOn() { return localStorage.getItem(SOUND_KEY) !== "false"; }
+function tone(type) {
+  if (!soundOn()) return;
+  try {
+    const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+    const ctx = new C();
+    const beep = (f, t, d) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type === "bad" ? "sawtooth" : "sine";
+      o.frequency.value = f; g.gain.value = 0.06;
+      o.connect(g); g.connect(ctx.destination);
+      o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + d);
+    };
+    if (type === "ok") { beep(523, 0, .1); beep(659, .11, .1); beep(784, .22, .16); }
+    else if (type === "bad") { beep(240, 0, .13); beep(190, .16, .18); }
+    else beep(460, 0, .06);
+  } catch {}
+}
+let toastTimer;
+function toast(msg, kind = "") {
+  const b = document.getElementById("toastBox");
+  b.innerHTML = `<div class="toast ${kind}">${msg}</div>`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => b.innerHTML = "", 2800);
+}
+function addLog(helmetOn, granted, reason) {
+  const id = (S.history[0]?.id || 0) + 1;
+  const ts = new Date().toLocaleString();
+  S.history.unshift({ id, ts, helmet: helmetOn ? "DETECTED" : "NOT DETECTED", granted, reason });
+  if (S.history.length > 200) S.history.length = 200;
+}
+function telemetry() {
+  if (!S.engine || !S.helmet) return { gear: "N", rpm: 0, zone: "OFF", label: "ENGINE STANDBY", over: false };
+  const v = S.speed;
+  let gear = "N", rpm = 1250;
+  if (v > 0 && v <= 20) { gear = "1"; rpm = 1800 + Math.round(v/20*2600); }
+  else if (v <= 40) { gear = "2"; rpm = 2600 + Math.round((v-20)/20*2800); }
+  else if (v <= 65) { gear = "3"; rpm = 3200 + Math.round((v-40)/25*3200); }
+  else if (v <= 95) { gear = "4"; rpm = 4200 + Math.round((v-65)/30*4100); }
+  else { gear = "5"; rpm = 6800 + Math.round((v-95)/25*3600); }
+  if (v === 0) return { gear, rpm, zone: "IDLE", label: "IDLE • READY", over: false };
+  const over = v > S.limit;
+  const near = v >= Math.round(S.limit * 0.8);
+  if (over) return { gear, rpm, zone: "OVER", label: `OVERSPEED (> ${S.limit} km/h)`, over: true };
+  if (near) return { gear, rpm, zone: "WARN", label: `CAUTION • NEAR ${S.limit}`, over: false };
+  return { gear, rpm, zone: "SAFE", label: `SAFE (LIMIT ${S.limit})`, over: false };
+}
+
+function setHelmet(on) {
+  const wasRunning = S.engine;
+  S.helmet = !!on;
+  if (on && S.autoStart) {
+    S.engine = true;
+    if (!wasRunning) { addLog(true, true, "Auto-started: Helmet detected (ON)."); tone("ok"); toast("Helmet ON — Bike AUTO-STARTED!", "ok"); }
+    else { tone("click"); toast("Helmet DETECTED (ON)", "ok"); }
+  } else if (!on) {
+    S.engine = false; S.speed = 0;
+    if (wasRunning) { addLog(false, false, "Auto-stopped: Helmet removed (OFF)."); tone("bad"); toast("Helmet OFF — Bike AUTO-STOPPED (0 km/h)!", "bad"); }
+    else { tone("click"); toast("Helmet NOT DETECTED (OFF)"); }
+  } else {
+    tone("click"); toast("Helmet DETECTED (ON)", "ok");
+  }
+  save(); render();
+}
+function startBike() {
+  if (!S.helmet) {
+    addLog(false, false, "Denied: Helmet is NOT DETECTED.");
+    tone("bad"); toast("START DENIED — Turn Helmet ON first!", "bad");
+  } else {
+    S.engine = true;
+    addLog(true, true, "START PERMISSION GRANTED — Bike started.");
+    tone("ok"); toast("START PERMISSION GRANTED — Bike ON!", "ok");
+  }
+  save(); render();
+}
+function stopBike() {
+  S.engine = false; S.speed = 0;
+  tone("click"); toast("Bike STOPPED — Speed reset to 0 km/h");
+  save(); render();
+}
+function setSpeed(val) {
+  if (!S.engine) { toast("Start the bike first (Helmet ON)!", "bad"); return; }
+  S.speed = Math.max(0, Math.min(120, Math.round(Number(val) || 0)));
+  if (S.speed > S.maxSpeed) S.maxSpeed = S.speed;
+  const t = telemetry();
+  tone(t.over ? "bad" : "click");
+  toast(t.over ? `OVERSPEED! ${S.speed} km/h (Limit ${S.limit})` : `Speed: ${S.speed} km/h (Gear ${t.gear})`, t.over ? "bad" : "ok");
+  save(); render();
+}
+function deltaSpeed(d) { setSpeed(S.speed + d); }
+function setLimit(lim) {
+  const n = Math.round(Number(lim));
+  if (!Number.isFinite(n) || n < 20 || n > 120) { toast("Limit must be 20–120 km/h", "bad"); return; }
+  S.limit = n;
+  const t = telemetry();
+  tone(t.over ? "bad" : "click");
+  toast(t.over ? `Limit ${n} km/h — OVERSPEED ALERT!` : `Speed limit set to ${n} km/h`, t.over ? "bad" : "ok");
+  save(); render();
+}
+function applyLimit() { setLimit(document.getElementById("limInput").value); }
+function checkSpeed() {
+  const t = telemetry();
+  if (!S.engine) { toast("Speed Check: Bike is OFF (0 km/h)"); return; }
+  tone(t.over ? "bad" : "ok");
+  toast(`Check: ${S.speed} km/h | Gear ${t.gear} | ${t.rpm} RPM | ${t.label}`, t.over ? "bad" : "ok");
+}
+function exportCsv() {
+  const rows = [["ID","Time","Helmet","Result","Details"], ...S.history.map(r => [r.id, r.ts, r.helmet, r.granted ? "GRANTED" : "DENIED", r.reason])];
+  const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(",")).join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+  a.download = "smart_helmet_offline_history.csv";
+  a.click();
+}
+function resetAll() {
+  if (!confirm("Reset Helmet, Speed & clear all saved history?")) return;
+  S = { ...defaults, history: [] };
+  save(); render(); toast("Simulation reset complete!", "ok");
+}
+
+function render() {
+  const t = telemetry();
+  document.getElementById("topPill").className = `pill ${S.helmet ? "green" : "red"}`;
+  document.getElementById("topDot").className = `dot ${S.helmet ? "green" : "red"}`;
+  document.getElementById("topTxt").textContent = S.helmet ? "GRANTED" : "DENIED";
+
+  const cc = document.getElementById("clusterCard");
+  cc.className = `card ${t.over ? "overspeed" : S.engine ? "ok" : ""}`;
+  document.getElementById("enginePill").className = `pill ${S.engine ? "green" : "red"}`;
+  document.getElementById("enginePill").textContent = S.engine ? "BIKE ON • RUNNING" : "BIKE OFF";
+
+  document.getElementById("needle").style.transform = `rotate(${-120 + S.speed * 2}deg)`;
+  const sn = document.getElementById("speedNum");
+  sn.textContent = S.speed;
+  sn.setAttribute("fill", t.over ? "#f87171" : S.engine ? "#4ade80" : "#f8fafc");
+  document.getElementById("rpmTxt").textContent = `${t.rpm.toLocaleString()} RPM`;
+
+  const zp = document.getElementById("zonePill");
+  zp.textContent = t.label;
+  zp.className = `pill ${t.over ? "red" : t.zone === "WARN" ? "amber" : S.engine ? "green" : "blue"}`;
+
+  const rl = document.getElementById("roadLines");
+  rl.className = `road-lines ${S.engine && S.speed > 0 ? "moving" : ""} ${t.over ? "over" : ""}`;
+  if (S.speed > 0) rl.style.setProperty("--dur", `${Math.max(0.14, 1.7 - (S.speed/120)*1.52).toFixed(2)}s`);
+
+  const ab = document.getElementById("autoStartBtn");
+  ab.className = `btn ${S.autoStart ? "btn-green" : "btn-ghost"}`;
+  ab.textContent = `Auto-Start: ${S.autoStart ? "ON" : "OFF"}`;
+
+  document.getElementById("stopBtn").disabled = !S.engine;
+  const sl = document.getElementById("spdSlider");
+  sl.disabled = !S.engine; if (document.activeElement !== sl) sl.value = S.speed;
+  document.querySelectorAll(".spd-btn").forEach(b => b.disabled = !S.engine);
+  document.getElementById("maxSpd").textContent = S.maxSpeed;
+  document.getElementById("gearVal").textContent = t.gear;
+  document.getElementById("limLbl").textContent = S.limit;
+  const li = document.getElementById("limInput");
+  if (document.activeElement !== li) li.value = S.limit;
+
+  // Helmet tab
+  document.getElementById("helmetCard").className = `card center ${S.helmet ? "ok" : "bad"}`;
+  document.getElementById("hVisor").setAttribute("fill", S.helmet ? "#22c55e" : "#ef4444");
+  document.getElementById("hVisor").setAttribute("opacity", S.helmet ? "0.9" : "0.45");
+  document.getElementById("hWave1").setAttribute("stroke", S.helmet ? "#4ade80" : "#64748b");
+  document.getElementById("hWave2").setAttribute("stroke", S.helmet ? "#4ade80" : "#64748b");
+  const hb = document.getElementById("helmetBig");
+  hb.textContent = S.helmet ? "DETECTED (ON)" : "NOT DETECTED (OFF)";
+  hb.style.color = S.helmet ? "var(--green)" : "var(--red)";
+
+  // Stats & history
+  const tot = S.history.length;
+  const gr = S.history.filter(x => x.granted).length;
+  const dn = tot - gr;
+  const rt = tot ? Math.round((gr/tot)*100) : 0;
+  document.getElementById("statTotal").textContent = tot;
+  document.getElementById("statGrant").textContent = gr;
+  document.getElementById("hTotal").textContent = tot;
+  document.getElementById("hGrant").textContent = gr;
+  document.getElementById("hDeny").textContent = dn;
+  document.getElementById("hRate").textContent = `${rt}%`;
+
+  const tbody = document.getElementById("histBody");
+  if (!tot) {
+    tbody.innerHTML = `<tr><td colspan="5" class="center muted" style="padding:24px;">No tests yet. Turn Helmet ON or press Bike Start!</td></tr>`;
+  } else {
+    tbody.innerHTML = S.history.slice(0, 60).map(r => `
+      <tr>
+        <td class="mono muted">#${r.id}</td>
+        <td class="mono" style="white-space:nowrap;font-size:0.74rem;">${r.ts}</td>
+        <td><span class="pill ${r.helmet === "DETECTED" ? "green" : "red"}" style="padding:3px 7px;font-size:0.64rem;">${r.helmet}</span></td>
+        <td><span class="pill ${r.granted ? "green" : "red"}" style="padding:3px 7px;font-size:0.64rem;">${r.granted ? "GRANTED" : "DENIED"}</span></td>
+        <td class="muted">${r.reason}</td>
+      </tr>`).join("");
+  }
+
+  document.getElementById("muteBtn").textContent = soundOn() ? "🔊" : "🔇";
+}
+
+// Events
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    ["sim","helmet","history","info"].forEach(id => {
+      document.getElementById(`tab-${id}`).classList.toggle("hidden", id !== btn.dataset.tab);
+    });
+  });
+});
+document.getElementById("autoStartBtn").addEventListener("click", () => {
+  S.autoStart = !S.autoStart; save(); render();
+  toast(S.autoStart ? "Auto-Start ON" : "Auto-Start OFF (manual Bike Start)");
+});
+document.getElementById("spdSlider").addEventListener("input", e => {
+  if (!S.engine) return;
+  const v = Number(e.target.value);
+  S.speed = v; if (v > S.maxSpeed) S.maxSpeed = v;
+  save(); render();
+});
+document.getElementById("muteBtn").addEventListener("click", () => {
+  localStorage.setItem(SOUND_KEY, soundOn() ? "false" : "true"); render();
+});
+
+render();
+</script>
+</body>
+</html>
